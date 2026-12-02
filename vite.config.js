@@ -31,6 +31,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
+        // The document scanner in public/scan/ is a separate app with its own service worker.
+        globIgnores: ['scan/**'],
+        navigateFallbackDenylist: [/\/scan\//],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         // OCR engine + Hebrew/English language data + fonts come from CDNs on first use; cache them for offline.
         runtimeCaching: [

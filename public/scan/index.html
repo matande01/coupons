@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="סורק">
+  <meta name="theme-color" content="#0c0f14">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>סורק</title>
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <!-- Home: list of documents -->
+  <section id="v-home" class="view light">
+    <header class="topbar">
+      <h1>הסריקות שלי</h1>
+    </header>
+    <main class="scroll">
+      <ul id="doc-list" class="doc-list"></ul>
+      <div id="empty" class="empty" hidden>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="8" width="36" height="48" rx="4"/><path d="M22 22h20M22 30h20M22 38h12"/><path class="beam" d="M6 32h52"/></svg>
+        <p class="empty-title">אין עדיין סריקות</p>
+        <p>לוחצים על <b>סריקה</b>, מכוונים את המצלמה למסמך, והגבולות מזוהים לבד.</p>
+      </div>
+    </main>
+    <footer class="dock">
+      <button id="home-import" class="btn ghost" type="button">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 9"/></svg>
+        ייבוא תמונות
+      </button>
+      <button id="home-scan" class="btn primary" type="button">
+        <svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/></svg>
+        סריקה
+      </button>
+    </footer>
+  </section>
+
+  <!-- Camera -->
+  <section id="v-camera" class="view dark" hidden>
+    <div class="cam-stage">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="overlay"></canvas>
+      <div id="cam-flash" class="cam-flash"></div>
+      <div id="cam-msg" class="cam-msg" hidden>
+        <p id="cam-msg-text">אין גישה למצלמה.</p>
+        <button id="cam-native" class="btn primary" type="button">פתיחת מצלמת האייפון</button>
+      </div>
+      <div id="cam-hint" class="cam-hint">מחפש מסמך…</div>
+    </div>
+    <div class="cam-top">
+      <button id="cam-close" class="icon-btn" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button id="cam-mode" class="pill" type="button" aria-pressed="false">חיתוך ידני</button>
+      <button id="cam-torch" class="icon-btn" type="button" aria-label="פנס" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button>
+    </div>
+    <div class="cam-bottom">
+      <button id="cam-gallery" class="icon-btn big" type="button" aria-label="ייבוא מהגלריה"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 9"/></svg></button>
+      <button id="cam-shutter" class="shutter" type="button" aria-label="צילום"><span></span></button>
+      <button id="cam-done" class="cam-done" type="button" aria-label="סיום">
+        <img id="cam-thumb" alt="" hidden>
+        <span id="cam-count" class="badge" hidden>0</span>
+        <span class="cam-done-label">סיום</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Crop / corner adjustment -->
+  <section id="v-crop" class="view dark" hidden>
+    <header class="topbar dark-bar">
+      <button id="crop-cancel" class="text-btn" type="button">ביטול</button>
+      <h2>התאמת גבולות</h2>
+      <button id="crop-ok" class="text-btn strong" type="button">אישור</button>
+    </header>
+    <div id="crop-stage" class="crop-stage">
+      <img id="crop-img" alt="">
+      <svg id="crop-svg"></svg>
+      <canvas id="loupe" class="loupe" width="240" height="240" hidden></canvas>
+    </div>
+    <footer class="tools">
+      <button id="crop-auto" class="tool" type="button"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="m12 8 1.2 2.8L16 12l-2.8 1.2L12 16l-1.2-2.8L8 12l2.8-1.2z"/></svg>זיהוי אוטומטי</button>
+      <button id="crop-full" class="tool" type="button"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/></svg>כל התמונה</button>
+    </footer>
+  </section>
+
+  <!-- Document: grid of pages -->
+  <section id="v-doc" class="view light" hidden>
+    <header class="topbar">
+      <button id="doc-back" class="text-btn back" type="button"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>סריקות</button>
+      <button id="doc-more" class="icon-btn" type="button" aria-label="אפשרויות"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></button>
+    </header>
+    <main class="scroll">
+      <label class="name-field">
+        <span class="sr">שם המסמך</span>
+        <input id="doc-name" type="text" autocomplete="off" enterkeyhint="done">
+      </label>
+      <p id="doc-meta" class="meta"></p>
+      <ol id="page-grid" class="page-grid"></ol>
+    </main>
+    <footer class="dock">
+      <button id="doc-add" class="btn ghost" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>עמוד</button>
+      <button id="doc-import" class="btn ghost" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 9"/></svg>ייבוא</button>
+      <button id="doc-share" class="btn primary" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>שיתוף PDF</button>
+    </footer>
+  </section>
+
+  <!-- Single page editor -->
+  <section id="v-page" class="view dark" hidden>
+    <header class="topbar dark-bar">
+      <button id="page-back" class="text-btn back" type="button"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>חזרה</button>
+      <h2 id="page-title">עמוד 1</h2>
+      <button id="page-delete" class="icon-btn" type="button" aria-label="מחיקת עמוד"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+    </header>
+    <div id="page-stage" class="page-stage">
+      <button id="page-prev" class="nav-btn prev" type="button" aria-label="העמוד הקודם"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+      <img id="page-img" alt="">
+      <button id="page-next" class="nav-btn next" type="button" aria-label="העמוד הבא"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+    </div>
+    <div id="filters" class="filters" role="radiogroup" aria-label="מסנן"></div>
+    <footer class="tools">
+      <button id="page-crop" class="tool" type="button"><svg viewBox="0 0 24 24"><path d="M6 2v16h16M2 6h16v16"/></svg>חיתוך</button>
+      <button id="page-rotate" class="tool" type="button"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.6M4 4v4.6h4.6"/></svg>סיבוב</button>
+      <button id="page-earlier" class="tool" type="button"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>הזזה ימינה</button>
+      <button id="page-later" class="tool" type="button"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>הזזה שמאלה</button>
+      <button id="page-share" class="tool" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>שיתוף</button>
+    </footer>
+  </section>
+
+  <div id="busy" class="busy" hidden><div class="spinner"></div><p id="busy-text">מעבד…</p></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <div id="sheet" class="sheet-wrap" hidden></div>
+
+  <input type="file" id="file-gallery" accept="image/*" multiple hidden>
+  <input type="file" id="file-camera" accept="image/*" capture="environment" hidden>
+</body>
+</html>
